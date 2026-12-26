@@ -4,7 +4,7 @@ const PACKAGES={
 'Twinkle Pack':{price:150000,included:['Bouncy Castle','Trampoline','Kids Chairs & Tables','Bubble Machine','Confetti Cannon','Mascot','Face Painting','Popcorn Machine','Candyfloss Machine']},
 'Grand Celebration':{price:250000,included:Object.keys(ITEM_PRICES)},
 'Build my own':{price:0,included:[]}};
-export default function handler(req,res){
+export default async function handler(req,res){
  if(req.method!=='POST') return res.status(405).json({ok:false,error:'Method not allowed'});
  const b=req.body||{};const s=v=>String(v||'').trim();
  const name=s(b.name),phone=s(b.phone),date=s(b.date),time=s(b.time),venue=s(b.venue),pkg=s(b.package)||'Build my own';
@@ -20,5 +20,21 @@ export default function handler(req,res){
  if(total<=0) return res.status(400).json({ok:false,error:'Choose a package or at least one item.'});
  const deposit=Math.round(total/2);const ref='TM-'+Date.now().toString(36).toUpperCase().slice(-6);
  const lines=[`Hello Twinkle Moments! Booking ${ref}`,`Name: ${name}`,`WhatsApp: ${phone}`,`Date: ${date} ${time}`,`Venue / area: ${venue}`,`Children: ${s(b.children)} Ages: ${s(b.ages)}`,`Power at venue: ${s(b.power)||'Not sure'} (generator not included)`,`Package: ${pkg}`,`Extra items: ${items.join(', ')||'None'}`,`Estimated total: NGN ${total.toLocaleString()}`,`50% deposit: NGN ${deposit.toLocaleString()}`,`Notes: ${s(b.notes)}`];
- return res.status(200).json({ok:true,reference:ref,total,deposit,items,whatsapp:`https://wa.me/2347049780829?text=${encodeURIComponent(lines.join('\n'))}`});
+ let notified=false;
+ try{
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),8000);
+  const r=await fetch('https://formsubmit.co/ajax/fizyalasdair@hotmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},signal:ctrl.signal,body:JSON.stringify({
+   _subject:`Twinkle Moments booking ${ref} — ${name}, ${date}`,
+   _template:'table',
+   Reference:ref,Name:name,WhatsApp:phone,Date:date,'Start time':time||'Not given','Venue / area':venue,
+   Children:s(b.children)||'Not given',Ages:s(b.ages)||'Not given','Power at venue':s(b.power)||'Not sure',
+   Package:pkg,'Extra items':items.join(', ')||'None',
+   'Estimated total':`NGN ${total.toLocaleString()}`,'50% deposit':`NGN ${deposit.toLocaleString()}`,
+   Notes:s(b.notes)||'None',Message:lines.join('\n')
+  })});
+  clearTimeout(timer);
+  const j=await r.json().catch(()=>null);
+  notified=!!(r.ok&&j&&(j.success===true||j.success==='true'));
+ }catch(e){notified=false;}
+ return res.status(200).json({ok:true,notified,reference:ref,total,deposit,items,whatsapp:`https://wa.me/2347049780829?text=${encodeURIComponent(lines.join('\n'))}`});
 }
