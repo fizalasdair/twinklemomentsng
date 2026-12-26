@@ -58,7 +58,7 @@ function App(){
  <fieldset><legend>Do you have power at the venue? (generator not included)</legend>{['Yes','No','Not sure'].map(v=><label key={v} className="radio"><input type="radio" name="power" checked={form.power===v} onChange={()=>setForm({...form,power:v})}/> {v}</label>)}</fieldset>
  <label>Notes<textarea value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Theme, anything else…"/></label>
  {status?.err&&<p className="error" role="alert">{status.err}</p>}
- {status?.ok&&<div className="success" role="status"><h3>🎉 Booking request received!</h3><p>Reference: <b>{status.ok.reference}</b></p><p>Total {fmt(status.ok.total)} · Deposit (50%) {fmt(status.ok.deposit)}</p><a className="btn" href={status.ok.whatsapp} target="_blank" rel="noreferrer">Confirm on WhatsApp</a></div>}
+ {status?.ok&&<div className="success" role="status"><h3>{status.ok.notified?'🎉 Booking request emailed to Twinkle Moments!':'🎉 Almost done — one last step!'}</h3><p>Reference: <b>{status.ok.reference}</b></p><p>Total {fmt(status.ok.total)} · Deposit (50%) {fmt(status.ok.deposit)}</p><p>{status.ok.notified?'We have emailed your booking details to Twinkle Moments. For the fastest confirmation, tap below to also send it on WhatsApp.':'Your booking is not sent yet — tap below to send it to Twinkle Moments on WhatsApp so we can confirm your date.'}</p><a className="btn" href={status.ok.whatsapp} target="_blank" rel="noreferrer">{status.ok.notified?'Confirm on WhatsApp (fastest)':'Tap to send on WhatsApp'}</a></div>}
  <button className="btn big" disabled={busy||total===0}>{busy?'Sending…':'Send booking request'}</button>
  {total===0&&<p className="error">Choose a package or at least one item above.</p>}
  </form></section>
