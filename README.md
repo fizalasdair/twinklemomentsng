@@ -22,4 +22,4 @@ npx vercel dev  # full local run including /api/booking
 5. Every future `git push` auto-deploys.
 
 ## How booking works
-Form validates name, Nigerian phone and future date in the browser and again in `api/booking.js`, returns a booking reference, total and 50% deposit, plus a pre-filled WhatsApp link to the business number. No database/email service is configured — WhatsApp is the confirmation channel.
+Form validates name, Nigerian phone and future date in the browser and again in `api/booking.js`, returns a booking reference, total and 50% deposit, plus a pre-filled WhatsApp link to the business number. The endpoint also emails the booking details via FormSubmit AJAX to fizyalasdair@hotmail.com and returns `notified: true/false`; the success screen tells the customer honestly whether the email went through or whether they still need to tap WhatsApp to send it. Note: FormSubmit sends a one-time activation email to that inbox on first use — the inbox owner must click its confirmation link before booking emails are delivered. No database is configured.
